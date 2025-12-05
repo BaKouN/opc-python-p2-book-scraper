@@ -1,0 +1,38 @@
+import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+import csv
+
+
+def scrape_book(url):
+    """Scrape book data from a single book page."""
+    response = requests.get(url)
+    soup = BeautifulSoup(response.text, "html.parser")
+    
+    return {
+        "url": url,
+        "upc": soup.find("th", string="UPC").find_next_sibling("td").text,
+        "title": soup.find("h1").text,
+        "price_including_tax": soup.find("th", text="Price (incl. tax)").find_next_sibling("td").text,
+        "price_excluding_tax": soup.find("th", text="Price (excl. tax)").find_next_sibling("td").text,
+        "number_available": soup.find("th", text="Availability").find_next_sibling("td").text.split("(")[1].split(" ")[0],
+        "product_description": soup.find("div", id="product_description").find_next_sibling("p").text,
+        "category": soup.find("ul", class_="breadcrumb").find_all("li")[2].text.strip(),
+        "review_rating": soup.find("p", class_="star-rating")["class"][1],
+        "image_url": urljoin(url, soup.find("img")["src"]),
+    }
+
+
+def save_to_csv(data, filename="book_data.csv"):
+    """Save book data to a CSV file."""
+    with open(filename, "w", newline="", encoding="utf-8") as csvfile:
+        writer = csv.DictWriter(csvfile, fieldnames=data.keys())
+        writer.writeheader()
+        writer.writerow(data)
+
+
+if __name__ == "__main__":
+    url = "https://books.toscrape.com/catalogue/scott-pilgrims-precious-little-life-scott-pilgrim-1_987/index.html"
+    book_data = scrape_book(url)
+    save_to_csv(book_data)
+    print(book_data)
