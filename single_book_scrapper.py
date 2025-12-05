@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import csv
+from datetime import datetime
 
 
 def scrape_book(url):
@@ -23,8 +24,16 @@ def scrape_book(url):
     }
 
 
-def save_to_csv(data, filename="book_data.csv"):
+def generate_filename(category):
+    """Generate a filename with category and date."""
+    date_str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    return f"{category}_list_{date_str}.csv"
+
+
+def save_to_csv(data, filename=None):
     """Save book data to a CSV file."""
+    if filename is None:
+        filename = generate_filename(data["category"])
     with open(filename, "w", newline="", encoding="utf-8") as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=data.keys())
         writer.writeheader()
