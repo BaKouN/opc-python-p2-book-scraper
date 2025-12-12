@@ -116,8 +116,7 @@ def save_books_to_csv(books_data, filename=None):
 
 
 def main():
-    """Entry point for the script."""
-    # Mystery category (32 books on 2 pages)
+    """Scrape all books from Mystery category and save to CSV (example usage)."""
     category_url = "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html"
 
     books_data = scrape_category(category_url)

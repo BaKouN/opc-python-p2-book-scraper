@@ -24,16 +24,12 @@ def scrape_book(url):
     }
 
 
-def generate_filename(category):
-    """Generate a filename with category and date."""
-    date_str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    return f"{category}_list_{date_str}.csv"
-
-
 def save_to_csv(data, filename=None):
     """Save book data to a CSV file."""
     if filename is None:
-        filename = generate_filename(data["category"])
+        # Generate filename from book title and timestamp
+        date_str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        filename = f"{data['upc']}_{date_str}.csv"
     with open(filename, "w", newline="", encoding="utf-8") as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=data.keys())
         writer.writeheader()
@@ -41,7 +37,7 @@ def save_to_csv(data, filename=None):
 
 
 def main():
-    """Entry point for the script."""
+    """Scrape a single book and save to CSV (example usage)."""
     url = "https://books.toscrape.com/catalogue/scott-pilgrims-precious-little-life-scott-pilgrim-1_987/index.html"
     book_data = scrape_book(url)
     save_to_csv(book_data)
