@@ -1,6 +1,7 @@
 # std lib
 import sys
 import os
+import re
 import csv
 from datetime import datetime
 from urllib.parse import urljoin
@@ -28,6 +29,14 @@ BOOK_FIELDS = [
     "review_rating",
     "image_url",
 ]
+
+
+def to_snake_case(text):
+    """Convert text to snake_case for filenames."""
+    # Remove special characters, keep letters, numbers, spaces
+    clean = re.sub(r"[^\w\s]", "", text)
+    # Replace spaces with underscores and lowercase
+    return clean.lower().replace(" ", "_")[:50]  # Limit to 50 chars
 
 
 def create_error_book(url, error):
@@ -71,12 +80,13 @@ def scrape_book(url):
         return create_error_book(url, e)
 
 
-def download_image(image_url, upc):
+def download_image(image_url, title, upc):
     """Download book cover image.
 
     Args:
         image_url: URL of the image
-        upc: Book UPC (used for filename)
+        title: Book title (for filename)
+        upc: Book UPC (for filename uniqueness)
 
     Returns:
         Path to saved image, or None if failed
@@ -87,7 +97,8 @@ def download_image(image_url, upc):
 
         # Get extension from URL (.jpg, .png, etc.)
         extension = os.path.splitext(image_url)[1] or ".jpg"
-        filepath = os.path.join(IMAGES_DIR, f"{upc}{extension}")
+        filename = f"{to_snake_case(title)}_{upc}{extension}"
+        filepath = os.path.join(IMAGES_DIR, filename)
 
         with open(filepath, "wb") as f:
             f.write(response.content)

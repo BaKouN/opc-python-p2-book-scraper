@@ -36,8 +36,8 @@ Les donnees sont exportees dans le dossier `output/` :
 | Script | CSV | Images |
 |--------|-----|--------|
 | single_book_scrapper | `{upc}_{date}.csv` | - |
-| category_list_scrapper | `{categorie}_list_{date}.csv` | `images/{upc}.jpg` |
-| entire_book_site_scrapper | Un CSV par categorie | `images/{upc}.jpg` |
+| category_list_scrapper | `{categorie}_list_{date}.csv` | `images/{title}_{upc}.jpg` |
+| entire_book_site_scrapper | Un CSV par categorie | `images/{title}_{upc}.jpg` |
 
 ## Donnees extraites
 
@@ -55,7 +55,7 @@ Les donnees sont exportees dans le dossier `output/` :
 
 **Q: Le scraping echoue sur certains livres ?**
 
-Certains livres n'ont pas de description. Le scraper gere ce cas et continue. Si une erreur inconnue se produit, le livre est enregistre avec `upc=SCRAPING_ERROR` et le message d'erreur dans le titre.
+Certains livres n'ont pas de description. Le scraper gere ce cas et continue. Si une erreur inconnue se produit, le livre est enregistre avec l'URL defaillante, `upc=SCRAPING_ERROR` et le message d'erreur dans le titre.
 
 **Q: Pourquoi le dossier output/ ?**
 

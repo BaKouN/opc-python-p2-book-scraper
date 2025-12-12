@@ -93,7 +93,7 @@ def scrape_category(category_url):
 
         # Download cover image (skip if scraping failed)
         if book_data["upc"] != "SCRAPING_ERROR":
-            download_image(book_data["image_url"], book_data["upc"])
+            download_image(book_data["image_url"], book_data["title"], book_data["upc"])
 
     return books_data
 
