@@ -1,4 +1,6 @@
 # std lib
+import sys
+import os
 import csv
 from datetime import datetime
 from urllib.parse import urljoin
@@ -8,7 +10,7 @@ import requests
 from bs4 import BeautifulSoup
 
 # local
-from single_book_scrapper import scrape_book
+from single_book_scrapper import scrape_book, OUTPUT_DIR
 
 
 def get_book_urls_from_page(soup, base_url):
@@ -92,7 +94,7 @@ def scrape_category(category_url):
 
 
 def save_books_to_csv(books_data, filename=None):
-    """Save a list of books to a CSV file.
+    """Save a list of books to a CSV file in output directory.
 
     Args:
         books_data: List of dictionaries (one per book)
@@ -102,22 +104,27 @@ def save_books_to_csv(books_data, filename=None):
         print("No data to save")
         return
 
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
     if filename is None:
         category = books_data[0]["category"]
         date_str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         filename = f"{category}_list_{date_str}.csv"
 
-    with open(filename, "w", newline="", encoding="utf-8") as csvfile:
+    filepath = os.path.join(OUTPUT_DIR, filename)
+    with open(filepath, "w", newline="", encoding="utf-8") as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=books_data[0].keys())
         writer.writeheader()
         writer.writerows(books_data)  # writerows for multiple lines
 
-    print(f"Data saved to {filename}")
+    print(f"Data saved to {filepath}")
 
 
 def main():
-    """Scrape all books from Mystery category and save to CSV (example usage)."""
-    category_url = "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html"
+    """Scrape all books from a category and save to CSV."""
+    # Default URL if none provided
+    default_url = "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html"
+    category_url = sys.argv[1] if len(sys.argv) > 1 else default_url
 
     books_data = scrape_category(category_url)
     save_books_to_csv(books_data)

@@ -1,6 +1,11 @@
+import sys
+import os
 from urllib.parse import urljoin
 import csv
 from datetime import datetime
+
+
+OUTPUT_DIR = "output"
 
 import requests
 from bs4 import BeautifulSoup
@@ -62,20 +67,26 @@ def scrape_book(url):
 
 
 def save_to_csv(data, filename=None):
-    """Save book data to a CSV file."""
+    """Save book data to a CSV file in output directory."""
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
     if filename is None:
-        # Generate filename from book title and timestamp
         date_str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         filename = f"{data['upc']}_{date_str}.csv"
-    with open(filename, "w", newline="", encoding="utf-8") as csvfile:
+
+    filepath = os.path.join(OUTPUT_DIR, filename)
+    with open(filepath, "w", newline="", encoding="utf-8") as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=data.keys())
         writer.writeheader()
         writer.writerow(data)
 
 
 def main():
-    """Scrape a single book and save to CSV (example usage)."""
-    url = "https://books.toscrape.com/catalogue/scott-pilgrims-precious-little-life-scott-pilgrim-1_987/index.html"
+    """Scrape a single book and save to CSV."""
+    # Default URL if none provided
+    default_url = "https://books.toscrape.com/catalogue/scott-pilgrims-precious-little-life-scott-pilgrim-1_987/index.html"
+    url = sys.argv[1] if len(sys.argv) > 1 else default_url
+
     book_data = scrape_book(url)
     save_to_csv(book_data)
     print(book_data)
