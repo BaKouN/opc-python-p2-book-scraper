@@ -5,11 +5,36 @@ from datetime import datetime
 import requests
 from bs4 import BeautifulSoup
 
+
+# Field names for CSV export
+BOOK_FIELDS = [
+    "product_page_url",
+    "upc",
+    "title",
+    "price_including_tax",
+    "price_excluding_tax",
+    "number_available",
+    "product_description",
+    "category",
+    "review_rating",
+    "image_url",
+]
+
+
+def create_error_book(url, error):
+    """Create a book dict with error info."""
+    return {field: "" for field in BOOK_FIELDS} | {
+        "product_page_url": url,
+        "upc": "SCRAPING_ERROR",
+        "title": f"Error: {error}",
+    }
+
+
 def scrape_book(url):
     """Scrape book data from a single book page.
 
     Returns:
-        dict with book data, or None if scraping failed
+        dict with book data (upc='SCRAPING_ERROR' if failed)
     """
     try:
         response = requests.get(url)
@@ -33,7 +58,7 @@ def scrape_book(url):
         }
     except Exception as e:
         print(f"Warning: Failed to scrape {url}: {e}")
-        return None
+        return create_error_book(url, e)
 
 
 def save_to_csv(data, filename=None):
