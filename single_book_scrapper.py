@@ -6,22 +6,34 @@ import requests
 from bs4 import BeautifulSoup
 
 def scrape_book(url):
-    """Scrape book data from a single book page."""
-    response = requests.get(url)
-    soup = BeautifulSoup(response.text, "html.parser")
-    
-    return {
-        "product_page_url": url,
-        "upc": soup.find("th", string="UPC").find_next_sibling("td").text,
-        "title": soup.find("h1").text,
-        "price_including_tax": soup.find("th", string="Price (incl. tax)").find_next_sibling("td").text,
-        "price_excluding_tax": soup.find("th", string="Price (excl. tax)").find_next_sibling("td").text,
-        "number_available": soup.find("th", string="Availability").find_next_sibling("td").text.split("(")[1].split(" ")[0],
-        "product_description": soup.find("div", id="product_description").find_next_sibling("p").text,
-        "category": soup.find("ul", class_="breadcrumb").find_all("li")[2].text.strip(),
-        "review_rating": soup.find("p", class_="star-rating")["class"][1],
-        "image_url": urljoin(url, soup.find("img")["src"]),
-    }
+    """Scrape book data from a single book page.
+
+    Returns:
+        dict with book data, or None if scraping failed
+    """
+    try:
+        response = requests.get(url)
+        soup = BeautifulSoup(response.text, "html.parser")
+
+        # Handle missing description (some books don't have one)
+        desc_div = soup.find("div", id="product_description")
+        description = desc_div.find_next_sibling("p").text if desc_div else ""
+
+        return {
+            "product_page_url": url,
+            "upc": soup.find("th", string="UPC").find_next_sibling("td").text,
+            "title": soup.find("h1").text,
+            "price_including_tax": soup.find("th", string="Price (incl. tax)").find_next_sibling("td").text,
+            "price_excluding_tax": soup.find("th", string="Price (excl. tax)").find_next_sibling("td").text,
+            "number_available": soup.find("th", string="Availability").find_next_sibling("td").text.split("(")[1].split(" ")[0],
+            "product_description": description,
+            "category": soup.find("ul", class_="breadcrumb").find_all("li")[2].text.strip(),
+            "review_rating": soup.find("p", class_="star-rating")["class"][1],
+            "image_url": urljoin(url, soup.find("img")["src"]),
+        }
+    except Exception as e:
+        print(f"Warning: Failed to scrape {url}: {e}")
+        return None
 
 
 def save_to_csv(data, filename=None):
