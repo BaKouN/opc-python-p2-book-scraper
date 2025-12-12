@@ -31,13 +31,13 @@ python category_list_scrapper.py "https://books.toscrape.com/catalogue/category/
 
 ## Fichiers de sortie
 
-Les donnees sont exportees en CSV dans le dossier `output/` :
+Les donnees sont exportees dans le dossier `output/` :
 
-| Script | Format du fichier |
-|--------|-------------------|
-| single_book_scrapper | `output/{upc}_{date}.csv` |
-| category_list_scrapper | `output/{categorie}_list_{date}.csv` |
-| entire_book_site_scrapper | Un fichier par categorie dans `output/` |
+| Script | CSV | Images |
+|--------|-----|--------|
+| single_book_scrapper | `{upc}_{date}.csv` | - |
+| category_list_scrapper | `{categorie}_list_{date}.csv` | `images/{upc}.jpg` |
+| entire_book_site_scrapper | Un CSV par categorie | `images/{upc}.jpg` |
 
 ## Donnees extraites
 

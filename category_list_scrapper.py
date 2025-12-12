@@ -10,7 +10,7 @@ import requests
 from bs4 import BeautifulSoup
 
 # local
-from single_book_scrapper import scrape_book, OUTPUT_DIR
+from single_book_scrapper import scrape_book, download_image, OUTPUT_DIR, REQUEST_TIMEOUT
 
 
 def get_book_urls_from_page(soup, base_url):
@@ -52,7 +52,8 @@ def get_all_book_urls(category_url):
     while current_url:
         page_count += 1
         print(f"Scraping page {page_count}: {current_url}")
-        response = requests.get(current_url)
+        response = requests.get(current_url, timeout=REQUEST_TIMEOUT)
+        response.encoding = "utf-8"
         soup = BeautifulSoup(response.text, "html.parser")
 
         # Get book URLs from this page
@@ -83,12 +84,16 @@ def scrape_category(category_url):
     book_urls, page_count = get_all_book_urls(category_url)
     print(f"Found {len(book_urls)} books across {page_count} page(s)")
 
-    # 2. Scrape each book
+    # 2. Scrape each book and download image
     books_data = []
     for i, url in enumerate(book_urls, 1):
         print(f"Scraping book {i}/{len(book_urls)}: {url}")
         book_data = scrape_book(url)
         books_data.append(book_data)
+
+        # Download cover image (skip if scraping failed)
+        if book_data["upc"] != "SCRAPING_ERROR":
+            download_image(book_data["image_url"], book_data["upc"])
 
     return books_data
 

@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 
 # local
 from category_list_scrapper import scrape_category, save_books_to_csv
+from single_book_scrapper import REQUEST_TIMEOUT
 
 
 BASE_URL = "https://books.toscrape.com/"
@@ -18,7 +19,8 @@ def get_all_category_urls():
     Returns:
         List of tuples (category_name, category_url)
     """
-    response = requests.get(BASE_URL)
+    response = requests.get(BASE_URL, timeout=REQUEST_TIMEOUT)
+    response.encoding = "utf-8"
     soup = BeautifulSoup(response.text, "html.parser")
 
     # Categories are in the sidebar nav

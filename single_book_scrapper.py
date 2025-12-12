@@ -1,14 +1,18 @@
+# std lib
 import sys
 import os
-from urllib.parse import urljoin
 import csv
 from datetime import datetime
+from urllib.parse import urljoin
 
-
-OUTPUT_DIR = "output"
-
+# 3rd party
 import requests
 from bs4 import BeautifulSoup
+
+# Constants
+OUTPUT_DIR = "output"
+IMAGES_DIR = os.path.join(OUTPUT_DIR, "images")
+REQUEST_TIMEOUT = 10  # seconds
 
 
 # Field names for CSV export
@@ -42,7 +46,8 @@ def scrape_book(url):
         dict with book data (upc='SCRAPING_ERROR' if failed)
     """
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=REQUEST_TIMEOUT)
+        response.encoding = "utf-8"
         soup = BeautifulSoup(response.text, "html.parser")
 
         # Handle missing description (some books don't have one)
@@ -64,6 +69,34 @@ def scrape_book(url):
     except Exception as e:
         print(f"Warning: Failed to scrape {url}: {e}")
         return create_error_book(url, e)
+
+
+def download_image(image_url, upc):
+    """Download book cover image.
+
+    Args:
+        image_url: URL of the image
+        upc: Book UPC (used for filename)
+
+    Returns:
+        Path to saved image, or None if failed
+    """
+    try:
+        os.makedirs(IMAGES_DIR, exist_ok=True)
+        response = requests.get(image_url, timeout=REQUEST_TIMEOUT)
+
+        # Get extension from URL (.jpg, .png, etc.)
+        extension = os.path.splitext(image_url)[1] or ".jpg"
+        filepath = os.path.join(IMAGES_DIR, f"{upc}{extension}")
+
+        with open(filepath, "wb") as f:
+            f.write(response.content)
+
+        print(f"  -> Image saved: {filepath}")
+        return filepath
+    except Exception as e:
+        print(f"Warning: Failed to download image {image_url}: {e}")
+        return None
 
 
 def save_to_csv(data, filename=None):
