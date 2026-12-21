@@ -1,0 +1,15 @@
+Repository GitHub - Projet Web Scraper Books to Scrape
+
+Lien vers le repository public :
+https://github.com/BaKouN/opc-python-p2-book-scraper
+
+Contenu du repository :
+- single_book_scrapper.py : Script pour extraire les donnees d'un livre
+- category_list_scrapper.py : Script pour extraire une categorie complete
+- entire_book_site_scrapper.py : Script pour extraire tout le site
+- requirements.txt : Dependances Python (requests, beautifulsoup4)
+- README.md : Instructions d'installation et d'utilisation
+- .gitignore : Exclusion de l'environnement virtuel et des donnees
+
+Note : L'environnement virtuel (env/) et les donnees extraites (output/)
+ne sont pas inclus dans le repository conformement aux bonnes pratiques.
